@@ -1,0 +1,35 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>AI Access Control — Demo</title>
+  </head>
+  <body>
+    <h1>AI Access Control — Demo</h1>
+    <form id="sampleForm">
+      <label>Role: <input name="role" value="user"/></label><br/>
+      <label>Endpoint: <input name="endpoint" value="/items"/></label><br/>
+      <label>Method: <input name="method" value="GET"/></label><br/>
+      <label>Frequency: <input name="frequency" value="1"/></label><br/>
+      <label>Session state: <input name="session_state" value="active"/></label><br/>
+      <button type="button" onclick="checkAccess()">Check Access</button>
+    </form>
+    <pre id="out"></pre>
+
+    <script>
+      async function checkAccess(){
+        const f = document.getElementById('sampleForm');
+        const data = {
+          role: f.role.value,
+          endpoint: f.endpoint.value,
+          method: f.method.value,
+          frequency: parseFloat(f.frequency.value),
+          session_state: f.session_state.value
+        };
+        const res = await fetch('/api/predict', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)});
+        const j = await res.json();
+        document.getElementById('out').innerText = JSON.stringify(j, null, 2);
+      }
+    </script>
+  </body>
+</html>

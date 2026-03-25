@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 AI Access Control System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --secondary: #7c3aed;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-400: #9ca3af;
+            --gray-500: #6b7280;
+            --gray-600: #4b5563;
+            --gray-700: #374151;
+            --gray-800: #1f2937;
+            --gray-900: #111827;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: var(--gray-700);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 50px;
+            padding: 40px 20px;
+        }
+
+        header h1 {
+            font-size: 3em;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            font-size: 1.15em;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+
+        .header-subtitle {
+            font-size: 0.95em;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .grid-3-cols {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 1200px) {
+            .grid-3-cols {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .grid, .grid-3-cols {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 2em;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid var(--gray-100);
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            border-color: var(--primary);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--gray-100);
+        }
+
+        .card-icon {
+            font-size: 1.8em;
+        }
+
+        .card h2 {
+            color: var(--gray-900);
+            margin: 0;
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--gray-700);
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid var(--gray-200);
+            border-radius: 10px;
+            font-size: 0.95em;
+            transition: all 0.3s ease;
+            font-family: inherit;
+            background: var(--gray-50);
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-top: 25px;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: var(--gray-100);
+            color: var(--gray-700);
+            border: 2px solid var(--gray-200);
+        }
+
+        .btn-secondary:hover {
+            background: var(--gray-200);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #059669 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(16, 185, 129, 0.4);
+        }
+
+        .decision-box {
+            background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 20px;
+        }
+
+        .decision-box h3 {
+            color: var(--gray-900);
+            margin-bottom: 16px;
+            font-size: 1.1em;
+            font-weight: 700;
+        }
+
+        .decision-badge {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 50px;
+            font-weight: 700;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .decision-badge.allow {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+            border: 2px solid #4ade80;
+        }
+
+        .decision-badge.deny {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border: 2px solid #f87171;
+        }
+
+        .confidence-display {
+            display: inline-block;
+            margin-left: 12px;
+            padding: 2px 12px;
+            background: var(--gray-200);
+            border-radius: 20px;
+            font-size: 0.85em;
+            color: var(--gray-700);
+            font-weight: 600;
+        }
+
+        .explanation-text {
+            margin-top: 16px;
+            font-size: 0.95em;
+            color: var(--gray-700);
+            line-height: 1.6;
+            padding: 12px;
+            background: rgba(0, 0, 0, 0.02);
+            border-left: 4px solid var(--primary);
+            border-radius: 4px;
+        }
+
+        .features-list {
+            margin-top: 16px;
+        }
+
+        .feature-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .feature-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .feature-name {
+            font-weight: 600;
+            color: var(--gray-800);
+        }
+
+        .feature-importance {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 700;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 20px;
+            background: var(--gray-100);
+            border: 2px solid var(--gray-200);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%);
+            color: #166534;
+            border-left: 4px solid var(--success);
+        }
+
+        .alert-error {
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+            color: #991b1b;
+            border-left: 4px solid var(--danger);
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .result-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: linear-gradient(135deg, var(--gray-50) 0%, white 100%);
+            border: 2px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .metric-label {
+            display: block;
+            color: var(--gray-600);
+            font-size: 0.9em;
+            margin-bottom: 8px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-value {
+            display: block;
+            font-size: 2em;
+            font-weight: 800;
+            color: var(--primary);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: var(--gray-100);
+        }
+
+        th {
+            padding: 12px 16px;
+            text-align: left;
+            font-weight: 700;
+            color: var(--gray-800);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        tr:hover {
+            background: var(--gray-50);
+        }
+
+        .file-input-wrapper {
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            width: 100%;
+        }
+
+        input[type="file"] {
+            position: absolute;
+            left: -9999px;
+        }
+
+        .file-input-label {
+            display: block;
+            padding: 12px 16px;
+            background: var(--gray-50);
+            border: 2px dashed var(--gray-300);
+            border-radius: 10px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 600;
+            color: var(--gray-700);
+            transition: all 0.3s ease;
+        }
+
+        .file-input-label:hover {
+            background: var(--gray-100);
+            border-color: var(--primary);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: var(--gray-200);
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔐 Access Control AI</h1>
+            <p>Advanced Rule-Based & Machine Learning Access Control</p>
+            <p class="header-subtitle">Hybrid Decision System • Real-time Analysis • Feature Importance Tracking</p>
+        </header>
+
+        <div class="grid">
+            <!-- Left Column: Check Access -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📋</span>
+                    <h2>Check Access</h2>
+                </div>
+                
+                <form id="sampleForm" onsubmit="return false;">
+                    <div class="form-group">
+                        <label for="role">User Role</label>
+                        <select id="role" name="role" required>
+                            <option value="guest">Guest</option>
+                            <option value="user">User</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="endpoint">Endpoint</label>
+                        <select id="endpoint" name="endpoint" required>
+                            <option value="/public">/public</option>
+                            <option value="/api/data">/api/data</option>
+                            <option value="/user/profile">/user/profile</option>
+                            <option value="/user/data">/user/data</option>
+                            <option value="/admin">/admin</option>
+                            <option value="/admin/users">/admin/users</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="method">HTTP Method</label>
+                        <select id="method" name="method" required>
+                            <option value="GET">GET</option>
+                            <option value="POST">POST</option>
+                            <option value="PUT">PUT</option>
+                            <option value="DELETE">DELETE</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="frequency">Request Frequency</label>
+                        <input type="number" id="frequency" name="frequency" value="5" min="0" max="500" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="session_state">Session State</label>
+                        <select id="session_state" name="session_state" required>
+                            <option value="valid">Valid</option>
+                            <option value="expired">Expired</option>
+                            <option value="missing">Missing</option>
+                        </select>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn-primary" onclick="checkAccess()">
+                            🔍 Check Access
+                        </button>
+                        <button type="button" class="btn-secondary" onclick="saveSample()">
+                            💾 Save Sample
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Column: Results -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📊</span>
+                    <h2>Decision Results</h2>
+                </div>
+
+                <div id="resultContainer" style="color: var(--gray-500); font-style: italic;">
+                    Enter request details and check access to see results...
+                </div>
+            </div>
+        </div>
+
+        <!-- Management Cards -->
+        <div class="grid-3-cols">
+            <!-- Model Status -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🤖</span>
+                    <h2>Model Status</h2>
+                </div>
+                <div id="modelInfo" style="color: var(--gray-500); font-style: italic;">
+                    Loading model information...
+                </div>
+            </div>
+
+            <!-- Training -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">🚀</span>
+                    <h2>Training</h2>
+                </div>
+                <p style="margin-bottom: 16px; color: var(--gray-600);">Train a new Decision Tree model with current labeled data.</p>
+                <button type="button" class="btn-success" onclick="trainModel(event)" style="width: 100%;">
+                    🚀 Train New Model
+                </button>
+                <div id="trainResult" style="margin-top: 16px;"></div>
+            </div>
+
+            <!-- Import Data -->
+            <div class="card">
+                <div class="card-header">
+                    <span class="card-icon">📥</span>
+                    <h2>Import CSV</h2>
+                </div>
+                <div class="form-group">
+                    <label for="csvFile">CSV File</label>
+                    <div class="file-input-wrapper">
+                        <input type="file" id="csvFile" accept=".csv" name="csvFile">
+                        <label for="csvFile" class="file-input-label">📁 Choose CSV File</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="importLimit">Row Limit (optional)</label>
+                    <input type="number" id="importLimit" name="importLimit" placeholder="Leave empty for all rows" min="1">
+                </div>
+                <button type="button" class="btn-success" onclick="importCSV(event)" style="width: 100%;">
+                    📤 Import
+                </button>
+                <div id="importResult" style="margin-top: 16px;"></div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="card" style="margin-top: 30px;">
+            <div class="card-header">
+                <span class="card-icon">📈</span>
+                <h2>Recent Samples</h2>
+            </div>
+            <div id="dataContainer" style="color: var(--gray-500); font-style: italic;">
+                Click below to load recent data...
+            </div>
+            <button type="button" class="btn-primary" onclick="loadRecentData()" style="margin-top: 16px;">
+                ⟳ Load Data
+            </button>
+        </div>
+    </div>
+
+    <script>
+        async function checkAccess() {
+            const f = document.getElementById('sampleForm');
+            const data = {
+                role: f.role.value,
+                endpoint: f.endpoint.value,
+                method: f.method.value,
+                frequency: parseFloat(f.frequency.value),
+                session_state: f.session_state.value
+            };
+
+            try {
+                const res = await fetch('/api/predict', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    showAlert('Error: ' + res.status + ' - ' + (errorText || 'Server error'), 'error');
+                    return;
+                }
+                
+                const j = await res.json();
+                renderResult(j);
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        function renderResult(j) {
+            let html = '<div class="result-container">';
+
+            // Rule-based decision
+            html += '<div class="decision-box">';
+            html += '<h3>Rule-Based Decision</h3>';
+            const ruleDec = j.rule_based?.decision || j.rule_decision || 'unknown';
+            html += '<span class="decision-badge ' + (ruleDec === 'allow' ? 'allow' : 'deny') + '">';
+            html += ruleDec.toUpperCase();
+            html += '</span>';
+            if (j.rule_based?.reason) {
+                html += '<p class="explanation-text">' + j.rule_based.reason + '</p>';
+            }
+            html += '</div>';
+
+            // AI decision
+            const aiData = j.ai_based || j.ai;
+            if (aiData) {
+                html += '<div class="decision-box">';
+                html += '<h3>AI Decision</h3>';
+                const aiDec = aiData.decision || aiData.ai_decision || 'unknown';
+                const prob = aiData.confidence != null ? (aiData.confidence * 100).toFixed(1) : 
+                            (aiData.ai_probability != null ? (aiData.ai_probability * 100).toFixed(1) : 'N/A');
+                html += '<span class="decision-badge ' + (aiDec === 'allow' ? 'allow' : 'deny') + '">';
+                html += aiDec.toUpperCase();
+                html += '<span class="confidence-display">' + prob + '%</span>';
+                html += '</span>';
+                if (aiData.reason) {
+                    html += '<p class="explanation-text">' + aiData.reason + '</p>';
+                }
+                html += '</div>';
+
+                // Feature importance
+                const explanation = aiData.explanation || aiData;
+                if (explanation && explanation.top_features) {
+                    html += '<div style="grid-column: 1 / -1;">';
+                    html += '<h3 style="margin-bottom: 12px;">🎯 Top Influencing Features</h3>';
+                    html += '<div class="features-list">';
+                    explanation.top_features.forEach(tf => {
+                        html += '<div class="feature-item">';
+                        html += '<span class="feature-name">' + tf.feature + '</span>';
+                        html += '<span class="feature-importance">' + (tf.importance * 100).toFixed(1) + '%</span>';
+                        html += '</div>';
+                    });
+                    html += '</div>';
+                    html += '</div>';
+                }
+            }
+
+            html += '</div>';
+            document.getElementById('resultContainer').innerHTML = html;
+        }
+
+        async function saveSample() {
+            const f = document.getElementById('sampleForm');
+            const data = {
+                role: f.role.value,
+                endpoint: f.endpoint.value,
+                method: f.method.value,
+                frequency: parseFloat(f.frequency.value),
+                session_state: f.session_state.value,
+                true_label: f.true_label.value || null
+            };
+
+            try {
+                const res = await fetch('/api/data', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+                
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    showAlert('Error: ' + res.status + ' - ' + (errorText || 'Server error'), 'error');
+                    return;
+                }
+                
+                const j = await res.json();
+                showAlert('✓ Sample saved successfully! (ID: ' + j.id + ')', 'success');
+            } catch (error) {
+                showAlert('Error saving sample: ' + error.message, 'error');
+            }
+        }
+
+        async function trainModel(event) {
+            const trainBtn = event.target;
+            trainBtn.disabled = true;
+            trainBtn.innerHTML = '<span class="loading-spinner"></span> Training...';
+
+            try {
+                const res = await fetch('/api/train', { method: 'POST' });
+                
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    showAlert('Error: ' + res.status + ' - ' + (errorText || 'Server error'), 'error');
+                    return;
+                }
+                
+                const j = await res.json();
+
+                let html = '<div class="alert alert-success">';
+                html += '✓ Model trained successfully!<br>';
+                html += 'Version: <strong>' + (j.version || 'N/A') + '</strong><br>';
+                if (j.metrics) {
+                    html += 'Accuracy: <strong>' + (j.metrics.accuracy * 100).toFixed(2) + '%</strong>';
+                }
+                html += '</div>';
+                document.getElementById('trainResult').innerHTML = html;
+                await new Promise(r => setTimeout(r, 1000));
+                getModelStatus();
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                trainBtn.disabled = false;
+                trainBtn.innerHTML = '🚀 Train New Model';
+            }
+        }
+
+        async function getModelStatus() {
+            try {
+                const res = await fetch('/api/model/status');
+                
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    console.error('Error loading model status:', res.status, errorText);
+                    document.getElementById('modelInfo').innerHTML = '<div class="alert alert-error">⚠️ Error loading model status. Please check backend.</div>';
+                    return;
+                }
+                
+                const j = await res.json();
+
+                let html = '';
+                if (!j || j.status === 'no_model' || !j.model) {
+                    html = '<div class="alert alert-error">⚠️ No model available yet. Train a model first!</div>';
+                } else if (j.status === 'ready' && j.model) {
+                    html = '<div style="display: grid; gap: 12px;">';
+                    html += '<div class="metric-card">';
+                    html += '<span class="metric-label">Version</span>';
+                    html += '<span class="metric-value">' + (j.model.version || 'N/A') + '</span>';
+                    html += '</div>';
+                    if (j.model.metrics) {
+                        try {
+                            const metrics = typeof j.model.metrics === 'string' ? JSON.parse(j.model.metrics) : j.model.metrics;
+                            html += '<div class="metric-card">';
+                            html += '<span class="metric-label">Accuracy</span>';
+                            html += '<span class="metric-value">' + ((metrics.accuracy || 0) * 100).toFixed(2) + '%</span>';
+                            html += '</div>';
+                        } catch (e) {
+                            console.error('Error parsing metrics', e);
+                        }
+                    }
+                    html += '</div>';
+                }
+
+                document.getElementById('modelInfo').innerHTML = html;
+            } catch (error) {
+                console.error('Error loading model status:', error);
+                document.getElementById('modelInfo').innerHTML = '<div class="alert alert-error">⚠️ Error loading model status. Please try again.</div>';
+            }
+        }
+
+        async function loadRecentData() {
+            try {
+                const res = await fetch('/api/data?limit=10');
+                
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    showAlert('Error loading data: ' + res.status + ' - ' + (errorText || 'Server error'), 'error');
+                    return;
+                }
+                
+                const data = await res.json();
+
+                let html = '<table>';
+                html += '<thead><tr>';
+                html += '<th>Role</th><th>Endpoint</th><th>Method</th><th>Session</th><th>Rule</th><th>AI</th>';
+                html += '</tr></thead><tbody>';
+
+                data.forEach(item => {
+                    html += '<tr>';
+                    html += '<td><span class="badge">' + item.role + '</span></td>';
+                    html += '<td>' + item.endpoint + '</td>';
+                    html += '<td>' + item.method + '</td>';
+                    html += '<td>' + item.session_state + '</td>';
+                    html += '<td><span class="decision-badge ' + (item.rule_decision === 'allow' ? 'allow' : 'deny') + '" style="padding: 4px 12px;">' + (item.rule_decision || 'N/A').toUpperCase() + '</span></td>';
+                    html += '<td><span class="decision-badge ' + (item.ai_decision === 'allow' ? 'allow' : 'deny') + '" style="padding: 4px 12px;">' + (item.ai_decision || 'N/A').toUpperCase() + '</span></td>';
+                    html += '</tr>';
+                });
+
+                html += '</tbody></table>';
+                document.getElementById('dataContainer').innerHTML = html;
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            }
+        }
+
+        function showAlert(message, type) {
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-' + type;
+            alert.innerHTML = message;
+
+            const card = document.querySelector('.card');
+            if (card && card.parentElement) {
+                card.parentElement.insertBefore(alert, card);
+            }
+
+            setTimeout(() => alert.remove(), 5000);
+        }
+
+        async function importCSV(event) {
+            const fileInput = document.getElementById('csvFile');
+            const limitInput = document.getElementById('importLimit');
+            
+            if (!fileInput.files[0]) {
+                showAlert('Please select a CSV file', 'error');
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const limit = limitInput.value ? parseInt(limitInput.value) : null;
+
+            const formData = new FormData();
+            formData.append('file', file);
+            if (limit) {
+                formData.append('limit', limit);
+            }
+
+            const importBtn = event.target;
+            importBtn.disabled = true;
+            importBtn.innerHTML = '<span class="loading-spinner"></span> Importing...';
+
+            try {
+                const res = await fetch('/api/import/csv', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                if (!res.ok) {
+                    const errorText = await res.text();
+                    showAlert('Error: ' + res.status + ' - ' + (errorText || 'Server error'), 'error');
+                    return;
+                }
+                
+                const result = await res.json();
+
+                let html = '<div class="alert alert-success">';
+                html += '✓ Import Successful!<br>';
+                html += 'Imported: <strong>' + result.imported_count + '</strong> samples<br>';
+                html += 'Total processed: <strong>' + result.total_rows + '</strong> rows';
+                html += '</div>';
+                document.getElementById('importResult').innerHTML = html;
+                
+                fileInput.value = '';
+                limitInput.value = '';
+                
+                setTimeout(() => loadRecentData(), 1000);
+            } catch (error) {
+                showAlert('Error: ' + error.message, 'error');
+            } finally {
+                importBtn.disabled = false;
+                importBtn.innerHTML = '📤 Import';
+            }
+        }
+
+        // Initialize
+        getModelStatus();
+    </script>
+</body>
+</html>
